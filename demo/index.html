@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeaveFlow · Workflow lab</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui;color:#17314a;background:#f3f6fa;margin:0}header{background:#102e48;color:white}nav,main{max-width:1130px;margin:auto;padding:18px 5%}nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav b{font-size:20px;letter-spacing:-.6px}nav small{color:#b6d7ef}button,input{border:1px solid #c6d5e2;border-radius:7px;background:white;color:#124c80;font:inherit;font-weight:550;padding:9px 14px}button{cursor:pointer}button:hover{box-shadow:0 0 0 2px #92c9ff}.on,button.primary{background:#0966b9;color:white;border-color:#0966b9}h1{letter-spacing:-1px;margin:8px 0 0;font-size:30px}h2{font-size:18px;margin:0 0 14px}p{color:#506881;margin:4px 0 15px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}section,article{padding:20px;background:white;border:1px solid #dbe4ef;border-radius:12px;margin-bottom:16px}article:first-child{background:#064d59;color:white}strong{font-size:36px;display:block;line-height:1.25}form{display:flex;align-items:end;gap:16px;flex-wrap:wrap}label{flex:1}input{display:block;width:100%;margin-top:5px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}td,th{padding:12px 8px;border-top:1px solid #e4eaf2}th{font-size:13px;color:#516982}.scroll{overflow:auto}span{border-radius:22px;padding:5px 10px;font-size:13px;font-weight:600}.Pending{background:#fff2ce;color:#875100}.Approved{background:#dcf6ed;color:#006749}.Rejected{background:#ffebea;color:#982a22}summary{cursor:pointer;font-weight:600}#notice{color:#075b47;font-weight:600}#notice.bad{color:#ab2525}td button{padding:5px 10px}footer{color:#536c83;font-size:13px;margin:0 0 30px}@media(max-width:650px){article,section{padding:12px}article{font-size:12px}strong{font-size:28px}.cards{gap:6px}main{padding:12px}button{padding:8px}h1{font-size:24px}}
+</style>
+<header><nav><b>LeaveFlow</b><small>WORKFLOW LAB &nbsp; / &nbsp; OFFLINE DEMO</small><button id="reset">Reset demo</button></nav></header>
+<main>
+<div class="flex"><div><h1 id="heading"></h1><p>Annual leave · 2027 &nbsp; / &nbsp; Simulated date 4 Jan 2027</p></div>
+<div><button id="employee">Employee</button> <button id="manager">Manager</button></div></div>
+<div class="cards"><article>Available days<strong id="free"></strong>of 20 allocated</article><article>Pending days<strong id="held"></strong>reserved</article><article>Approved days<strong id="used"></strong>used</article></div>
+<section id="apply"><h2>Apply for annual leave</h2><form><label>First day<input type="date" id="start" required value="2027-03-08"></label><label>Last day<input type="date" id="end" required value="2027-03-10"></label><button class="primary">Submit request</button></form></section>
+<p id="notice" role="status"></p>
+<section><div class="flex"><h2>Leave requests</h2><p id="stats"></p></div><div class="scroll"><table><thead><tr><th>ID</th><th>Dates</th><th>Days</th><th>Status</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><details><summary>Audit timeline &amp; simulated notifications</summary><div class="scroll"><table><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Request</th><th>Event</th><th>Notify</th></tr></thead><tbody id="events"></tbody></table></div></details></section>
+<footer>Fictional data · Counts calendar days including weekends · Refresh to reset · No connection to SAP or email</footer>
+</main>
+<script src="policy.js"></script><script>
+const el=id=>document.getElementById(id);
+let book,manager;
+function reset(){
+  book=new Ledger('2027-01-04','Asha','Ravi');
+  book.apply('Asha','2027-01-11','2027-01-14');
+  book.decide('Ravi',1,'Approved');
+  book.apply('Asha','2027-02-08','2027-02-09');
+  manager=false;document.querySelector('form').reset();render();
+}
+function render(message='',bad=false){
+  el('heading').textContent=manager?'Team review · Asha':'My leave · Asha';
+  el('employee').className=manager?'':'on';el('manager').className=manager?'on':'';
+  el('apply').hidden=manager;
+  for(const [k,v] of Object.entries(book.balance))el(k).textContent=v;
+  el('notice').textContent=message;el('notice').className=bad?'bad':'';
+  el('stats').textContent=book.requests.filter(r=>r.state==='Pending').length+' pending / '+book.requests.length+' total';
+  el('rows').innerHTML=book.requests.map(r=>`<tr><td>#${r.id}</td><td>${r.start} → ${r.end}</td><td>${r.days}</td><td><span class="${r.state}">${r.state}</span></td><td>${manager&&r.state==='Pending'?`<button class="primary" onclick="decide(${r.id},'Approved')">Approve</button> <button onclick="decide(${r.id},'Rejected')">Reject</button>`:'—'}</td></tr>`).join('');
+  el('events').innerHTML=book.events.map(e=>`<tr><td>${e.time.slice(11,19)}</td><td>${e.actor}</td><td>#${e.id}</td><td>${e.state}</td><td>${e.to}</td></tr>`).join('');
+}
+function decide(id,state){try{book.decide(manager?'Ravi':'Asha',id,state);render('Request #'+id+' · '+state)}catch(e){render(e.message,true)}}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();try{book.apply(manager?'Ravi':'Asha',el('start').value,el('end').value);render('Days reserved. Switch to Manager to review.')}catch(e){render(e.message,true)}};
+el('reset').onclick=reset;el('employee').onclick=()=>{manager=false;render()};el('manager').onclick=()=>{manager=true;render()};reset();
+</script></html>

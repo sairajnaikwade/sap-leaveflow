@@ -1,0 +1,27 @@
+managed implementation in class zbp_i_slaccount unique;
+strict ( 2 );
+
+define behavior for ZI_SLAccount alias Account
+persistent table zsl_account
+lock master
+authorization master ( instance )
+etag master ChangedAt
+{
+  internal update;
+  field ( readonly ) Employee, LeaveYear, Manager, Allowance, ReservedDays, UsedDays, ChangedAt, AvailableDays;
+  action Apply parameter ZA_SLApply result [1] $self;
+  association _Requests { internal create; }
+}
+
+define behavior for ZI_SLRequest alias Request
+persistent table zsl_request
+lock dependent by _Account
+authorization master ( instance )
+etag master ChangedAt
+{
+  internal update;
+  field ( numbering : managed, readonly ) RequestId;
+  field ( readonly ) Employee, LeaveYear, Manager, StartDate, EndDate, DaysTaken, State, SubmittedAt, DecidedBy, DecidedAt, ChangedAt;
+  action Decide parameter ZA_SLDecide result [1] $self;
+  association _Account;
+}

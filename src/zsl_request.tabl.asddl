@@ -1,0 +1,20 @@
+@EndUserText.label: 'Leave requests'
+@AbapCatalog.enhancement.category: #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory: #TRANSPARENT
+@AbapCatalog.deliveryClass: #A
+@AbapCatalog.dataMaintenance: #RESTRICTED
+define table zsl_request {
+  key client : abap.clnt not null;
+  key requestid : sysuuid_x16 not null;
+  employee : abap.char(12);
+  leaveyear : abap.numc(4);
+  manager : abap.char(12);
+  startdate : abap.dats;
+  enddate : abap.dats;
+  daystaken : abap.int4;
+  state : abap.char(10);
+  submittedat : abp_creation_tstmpl;
+  decidedby : abap.char(12);
+  decidedat : abp_lastchange_tstmpl;
+  changedat : abp_locinst_lastchange_tstmpl;
+}

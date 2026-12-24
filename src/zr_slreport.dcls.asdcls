@@ -1,0 +1,4 @@
+@MappingRole: true
+define role ZR_SLReport {
+  grant select on ZI_SLReport where Employee = $session.user or Manager = $session.user;
+}

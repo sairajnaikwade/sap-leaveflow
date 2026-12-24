@@ -1,0 +1,11 @@
+@EndUserText.label: 'Sandbox email submission receipts'
+@AbapCatalog.enhancement.category: #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory: #TRANSPARENT
+@AbapCatalog.deliveryClass: #A
+@AbapCatalog.dataMaintenance: #RESTRICTED
+define table zsl_queue {
+  key client : abap.clnt not null;
+  key requestid : sysuuid_x16 not null;
+  key eventtype : abap.char(10) not null;
+  queuedat : abp_creation_tstmpl;
+}

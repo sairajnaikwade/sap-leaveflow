@@ -1,0 +1,7 @@
+@EndUserText.label: 'LeaveFlow'
+define service ZUI_SL {
+  expose ZI_SLAccount as Accounts;
+  expose ZI_SLRequest as Requests;
+  expose ZI_SLAudit as Timeline;
+  expose ZI_SLReport as Summary;
+}

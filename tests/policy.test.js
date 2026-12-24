@@ -1,0 +1,12 @@
+const test=require('node:test');
+const a=require('node:assert/strict');
+const Ledger=require('../demo/policy');
+const fresh=()=>new Ledger('2028-01-01','E','M',3);
+const submit=b=>b.apply('E','2028-02-28','2028-03-01');
+test('leap day and inclusive exact balance',()=>{const b=fresh();submit(b);a.deepEqual(b.balance,{used:0,held:3,free:0});a.throws(()=>b.apply('E','2028-03-02','2028-03-02'))});
+test('approval moves reserved days once',()=>{const b=fresh();submit(b);b.decide('M',1,'Approved');a.deepEqual(b.balance,{used:3,held:0,free:0});a.throws(()=>b.decide('M',1,'Rejected'));a.deepEqual(b.events.map(e=>e.to),['E','M'])});
+test('rejection releases dates and balance',()=>{const b=fresh();submit(b);b.decide('M',1,'Rejected');a.equal(b.balance.free,3);submit(b)});
+test('role separation',()=>{const b=fresh();a.throws(()=>b.apply('M',b.today,b.today));submit(b);for(const user of ['E','outsider'])a.throws(()=>b.decide(user,1,'Approved'));a.equal(b.events.length,1)});
+test('pending and approved boundaries',()=>{const b=fresh();b.apply('E',b.today,b.today);for(let i=0;i<2;i++){a.throws(()=>b.apply('E',b.today,'2028-01-02'),/overlap/);if(!i)b.decide('M',1,'Approved')}b.apply('E','2028-01-02','2028-01-02')});
+for(const [name,start,end] of [['past','2027-12-31','2028-01-01'],['invalid','2028-02-30','2028-03-01'],['reverse','2028-03-02','2028-03-01'],['year','2028-12-31','2029-01-01']])test(name,()=>a.throws(()=>fresh().apply('E',start,end)));
+test('invalid decision leaves holds intact',()=>{const b=fresh();submit(b);a.throws(()=>b.decide('M',1,'Cancel'));a.equal(b.balance.held,3)});
