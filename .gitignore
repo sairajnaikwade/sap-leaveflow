@@ -1,0 +1,9 @@
+.env*
+node_modules/
+.metadata/
+*.key
+*.pem
+*.p12
+default-env.json
+service-key*.json
+*.local.*
