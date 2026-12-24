@@ -42,7 +42,6 @@ Available = allowance − reserved − approved. Each request counts both endpoi
 
 - [ADT setup, activation, deployment and GitHub](docs/setup.md)
 - [Test cases and release checklist](docs/testing.md)
-- [Interview walkthrough](docs/interview.md)
 
 With Node.js 22, run `node --test tests/*.js` and `npx --yes @abaplint/cli@2.120.153`. The same commands are in GitHub Actions. JavaScript tests exercise the reference model. Parser checks cannot prove SAP semantics.
 
